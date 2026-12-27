@@ -49,9 +49,27 @@
 #include "watch.h"
 
 #include "netircpw.h" //sponji
-const char USER_COUNT_FILENAME2[] = "etc/usercount.txt";
+static const char USER_COUNT_FILENAME[] = "etc/usercount.txt";
 
 static char umode_buffer[IRCD_BUFSIZE];
+
+/* Writes the number of players, which udp-server sends to the game */
+void
+write_user_count(void)
+{
+  FILE *f = fopen(USER_COUNT_FILENAME, "w");
+
+  if (f == NULL)
+  {
+    sendto_realops_flags(UMODE_ALL, L_ALL, SEND_NOTICE, "Cannot write %s: %s",
+                         USER_COUNT_FILENAME, strerror(errno));
+    return;
+  }
+
+  fprintf(f, "%u\n", Count.local);
+  fclose(f);
+}
+
 static const char *uid_get(void);
 
 /* Used for building up the isupport string,
@@ -565,19 +583,8 @@ register_local_user(struct Client *source_p)
   dlink_move_node(&source_p->connection->lclient_node,
                   &unknown_list, &local_client_list);
 
-  //sponji adding user file count
-  FILE *f = fopen(USER_COUNT_FILENAME2, "wt");
-  if (f == NULL) {
-        sendto_realops_flags(UMODE_ALL, L_ALL, SEND_NOTICE, "Cannot read user count file: %s (%s)", 
-        f, strerror(errno));
-  } else {
-	//sendto_realops_flags(UMODE_ALL, L_ALL, SEND_NOTICE, "Connection count: %d", Count.total);
-        fprintf(f, "%d", Count.local);
-        fprintf(f, "\n");
-        fclose(f);
-  }
+  write_user_count();
 
-  //End of user count file
   //sponji password section
   if (source_p->connection->password == NULL || source_p->connection->password == '\0') {
         sendto_realops_flags(UMODE_ALL, L_ALL, SEND_NOTICE, "%s (%s@%s) [%s] IP = %s attempted blank password", 

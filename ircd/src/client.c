@@ -63,8 +63,6 @@ dlink_list oper_list;
 static mp_pool_t *client_pool, *connection_pool;
 static dlink_list dead_list, abort_list;
 static dlink_node *eac_next;  /* next aborted client to exit */
-//sponji
-char USER_COUNT_FILENAME[] = "etc/usercount.txt";
 
 /*
  * make_client - create a new Client struct and set it to initial state.
@@ -649,28 +647,6 @@ exit_one_client(struct Client *source_p, const char *comment)
 
     watch_check_hash(source_p, RPL_LOGOFF);
 
-      //sponji adding user file count
-  /*FILE *f = fopen(USER_COUNT_FILENAME, "wt");
-  if (f == NULL) {
-        sendto_realops_flags(UMODE_ALL, L_ALL, SEND_NOTICE, "Cannot read user count file: %s (%s)", 
-        f, strerror(errno));
-  } else {
-	int count = 0;
-	while (!feof (f))
-    	{  
-      		printf ("%d ", count);
-      		fscanf (f, "%d", &count);      
-    	}
-	count = count - 1;
-	fprintf(f, "%d", count);
-        fprintf(f, "\n");
-        //sendto_realops_flags(UMODE_ALL, L_ALL, SEND_NOTICE, "Connection count: %d", count);
-  }
-  fclose(f);
-  */
-  //End of user count file
-
-
     if (MyConnect(source_p))
     {
       /* Clean up invitefield */
@@ -793,6 +769,7 @@ exit_client(struct Client *source_p, const char *comment)
       assert(Count.local > 0);
 
       --Count.local;
+      write_user_count();
 
       if (HasUMode(source_p, UMODE_OPER))
         if ((node = dlinkFindDelete(&oper_list, source_p)))
