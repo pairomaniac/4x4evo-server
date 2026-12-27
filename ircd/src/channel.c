@@ -490,7 +490,8 @@ add_invite(struct Channel *chptr, struct Client *who)
   /*
    * Delete last link in chain if the list is max length
    */
-  if (dlink_list_length(&who->connection->invited) >=
+  if (dlink_list_length(&who->connection->invited) &&
+      dlink_list_length(&who->connection->invited) >=
       ConfigChannel.max_channels)
     del_invite(who->connection->invited.tail->data, who);
 
