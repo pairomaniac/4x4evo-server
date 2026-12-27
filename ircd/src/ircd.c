@@ -607,6 +607,8 @@ main(int argc, char *argv[])
 
   write_pidfile(pidFileName);
 
+  write_user_count();  /* Clear the count from the last run */
+
   ilog(LOG_TYPE_IRCD, "Server Ready");
 
   event_addish(&event_cleanup_glines, NULL);
