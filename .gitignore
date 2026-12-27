@@ -19,6 +19,4 @@
 /ircd/libltdl/config.h
 /ircd/libltdl/stamp-h1
 /ircd/src/ircd
-/ircd/tools/mkpasswd
-/ircd/tools/respond
 /ircd/libltdl/libltdlc.la

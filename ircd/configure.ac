@@ -86,11 +86,7 @@ AC_CONFIG_FILES(              \
        src/Makefile           \
        libltdl/Makefile       \
        modules/Makefile       \
-       modules/core/Makefile  \
-       modules/extra/Makefile \
-       doc/Makefile           \
-       help/Makefile          \
-       tools/Makefile)
+       modules/core/Makefile)
 
 AC_OUTPUT
 
