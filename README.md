@@ -138,4 +138,6 @@ generally just preserving the ability to host these servers.
 
 [ircd-hybrid](https://github.com/ircd-hybrid/ircd-hybrid) by its team, changed for
 4x4 Evo by sponji and Tonka. `udp-server` is based on an example by Sean Walton.
+Thanks to FuzzyFish of 4x4evolution.net for getting me the source code.
+
 GPL-2 or later, see `ircd/COPYING`.
