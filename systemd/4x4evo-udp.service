@@ -1,0 +1,20 @@
+[Unit]
+Description=4x4 Evo UDP server - UDP 1234
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=evo4x4
+# ircd writes the player count to etc/usercount.txt here
+WorkingDirectory=/opt/4x4evo
+ExecStart=/opt/4x4evo/bin/udp-server
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=yes
+MemoryMax=64M
+
+[Install]
+WantedBy=multi-user.target

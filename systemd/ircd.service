@@ -1,0 +1,26 @@
+[Unit]
+Description=ircd-hybrid (4x4 Evo lobby) - TCP 6667
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=evo4x4
+WorkingDirectory=/opt/4x4evo
+ExecStart=/opt/4x4evo/bin/ircd -foreground
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+# 2015 code with no upstream patches - contain what we can
+CapabilityBoundingSet=
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_UNIX
+RestrictSUIDSGID=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/4x4evo/etc /opt/4x4evo/var
+ProtectHome=yes
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target
