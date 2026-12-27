@@ -117,7 +117,7 @@ try_parse_v6_netmask(const char *text, struct irc_ssaddr *addr, int *b)
 
       if (bits < 0 || *after)
         return HM_HOST;
-      if (bits > dp * 4 && !(finsert >= 0 && bits <= 128))
+      if (bits > dp * 16 && !(finsert >= 0 && bits <= 128))
         return HM_HOST;
       break;
     }
@@ -125,10 +125,13 @@ try_parse_v6_netmask(const char *text, struct irc_ssaddr *addr, int *b)
       return HM_HOST;
   }
 
-  d[dp] = d[dp] >> 4 * nyble;
-
+  /* After a '/' the last word is already done, and dp can be 8 */
   if (c == 0)
+  {
+    d[dp] = d[dp] >> 4 * nyble;
     ++dp;
+  }
+
   if (finsert < 0 && bits == 0)
     bits = dp * 16;
 
