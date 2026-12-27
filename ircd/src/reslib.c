@@ -152,7 +152,7 @@ add_nameserver(const char *arg)
   hints.ai_socktype = SOCK_DGRAM;
   hints.ai_flags    = AI_PASSIVE | AI_NUMERICHOST;
 
-  if (getaddrinfo(arg, "domain", &hints, &res))
+  if (getaddrinfo(arg, "53", &hints, &res))
     return;
 
   if (res == NULL)
