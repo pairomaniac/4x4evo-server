@@ -1,0 +1,87 @@
+# Builds and tests every push to main. A tag such as v1.1 also makes a draft release.
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: write     # for the draft release
+
+env:
+  FILE: 4x4evo-server-linux-x86_64.tar.gz
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Old enough for the binaries to run on RHEL 9. Without libcrypt.so, libcrypt is
+      # built in: its name differs between Debian and RHEL.
+      - name: Build with the README's commands
+        run: |
+          awk '/^\*\*Or build/{b=1} /^## 2/{b=0} b && /^```/{c=!c; next} b && c' README.md |
+            grep -v '^sudo' > /tmp/build.sh
+          docker run --rm -v "$PWD:/src" -v /tmp/build.sh:/build.sh -w /src ubuntu:22.04 bash -ec '
+            apt-get update -qq && apt-get install -yqq build-essential >/dev/null
+            rm /usr/lib/x86_64-linux-gnu/libcrypt.so
+            bash -e /build.sh
+            strip udp-server/udp-server stage/opt/4x4evo/bin/ircd
+            find stage -name "*.so" -exec strip --strip-unneeded {} +'
+
+      - name: Pack
+        run: |
+          mkdir -p /tmp/pkg/4x4evo-server
+          cp -r --parents stage systemd ircd.conf README.md udp-server/udp-server \
+            ircd/AUTHORS ircd/COPYING ircd/doc/reference.conf /tmp/pkg/4x4evo-server
+          tar --owner=0 --group=0 --sort=name -C /tmp/pkg -czf "/tmp/$FILE" 4x4evo-server
+          sha256sum "/tmp/$FILE"
+
+      - name: Start on each system
+        run: |
+          cat > /tmp/test.sh <<'EOF'
+          cd /opt/4x4evo
+          bin/ircd -foreground & bin/udp-server & sleep 3
+          grep -q 'm_evo.la .* loaded' var/log/ircd.log
+          grep -q 'Server Ready' var/log/ircd.log
+          if grep 'syntax error' var/log/ircd.log; then exit 1; fi
+          exec 3<>/dev/tcp/127.0.0.1/6667 4<>/dev/udp/127.0.0.1/1234
+          read -rt 5 line <&3; [[ $line == *"NOTICE"* ]]
+          printf '%012d' 0 >&4; [ "$(timeout 5 dd bs=99 count=1 <&4 2>/dev/null | wc -c)" = 20 ]
+          EOF
+          for i in debian:12 debian:13 ubuntu:22.04 ubuntu:24.04 ubuntu:26.04 \
+                   almalinux:9 almalinux:10 fedora:latest; do
+            rm -rf /tmp/t; mkdir /tmp/t; tar xf "/tmp/$FILE" -C /tmp/t; cd /tmp/t/4x4evo-server
+            mkdir -p stage/opt/4x4evo/etc
+            cp ircd.conf stage/opt/4x4evo/etc/; cp udp-server/udp-server stage/opt/4x4evo/bin/
+            docker run --rm --init --user "$(id -u)" -v "$PWD/stage/opt/4x4evo:/opt/4x4evo" \
+              -v /tmp/test.sh:/test.sh "$i" bash -e /test.sh
+            echo "$i OK"
+          done
+
+      - name: Install with the README's commands
+        run: |
+          rm -rf /tmp/t; mkdir /tmp/t; tar xf "/tmp/$FILE" -C /tmp/t; cd /tmp/t/4x4evo-server
+          awk '/^## /{b=/^## 2/} b && /^```/{c=!c; next} b && c' README.md |
+            grep -v restorecon > /tmp/install.sh
+          bash -ex /tmp/install.sh
+          sleep 3
+          systemctl is-active ircd 4x4evo-udp
+          sudo grep 'Server Ready' /opt/4x4evo/var/log/ircd.log
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: 4x4evo-server-linux-x86_64
+          path: /tmp/${{ env.FILE }}
+
+      - name: Draft release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "/tmp/$FILE" -R "$GITHUB_REPOSITORY" --verify-tag \
+            --draft --title "$GITHUB_REF_NAME" --notes "SHA-256: \`$(sha256sum "/tmp/$FILE" | cut -d' ' -f1)\`"
