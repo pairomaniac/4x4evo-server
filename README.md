@@ -122,9 +122,8 @@ operator {
 - All settings are in `ircd/doc/reference.conf`. Examples online are for newer versions.
 - The fixes to the original are in the commit history, one each. Newer ircd-hybrid
   versions may have others.
-- One player has tested the lobby with the Dreamcast game. The current `udp-server`, the
-  player count going down when someone leaves, and installing on a new server haven't been
-  tested with it.
+- One player has tested it with the Dreamcast game, including the player count. A full room
+  hasn't been tested.
 
 ## Why this exists
 
