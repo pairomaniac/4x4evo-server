@@ -9,25 +9,25 @@ Everything is installed in `/opt/4x4evo`.
 
 ## 1. Download or build
 
-**Download:** for 64-bit x86 with Debian 12 or 13, Ubuntu 22.04 or 24.04, or RHEL 9 or 10.
+**Download:** for 64-bit x86 with Debian 12, Ubuntu 22.04, RHEL 9 or anything newer.
 
 ```bash
-curl -LO https://github.com/pairomaniac/4x4evo-server/releases/download/v1.0/4x4evo-server-1.0-linux-x86_64.tar.gz
-tar xf 4x4evo-server-1.0-linux-x86_64.tar.gz
-cd 4x4evo-server-1.0
+curl -LO https://github.com/pairomaniac/4x4evo-server/releases/latest/download/4x4evo-server-linux-x86_64.tar.gz
+tar xf 4x4evo-server-linux-x86_64.tar.gz
+cd 4x4evo-server
 ```
 
 **Or build**, in a clone of this repository:
 
 ```bash
-sudo apt install build-essential libssl-dev               # Debian, Ubuntu
-sudo dnf install gcc make openssl-devel libxcrypt-devel   # RHEL, Fedora
+sudo apt install build-essential             # Debian, Ubuntu
+sudo dnf install gcc make libxcrypt-devel    # RHEL, Fedora
 ```
 
 ```bash
 cd ircd
 touch src/conf_lexer.c src/conf_parser.[ch]
-CFLAGS="-g -O2 -fstack-protector-strong -fno-strict-aliasing -fcommon -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-implicit-function-declaration" LDFLAGS="-Wl,-z,relro,-z,now" ./configure --prefix=/opt/4x4evo ACLOCAL=: AUTOCONF=: AUTOMAKE=: AUTOHEADER=:
+CFLAGS="-g -O2 -fstack-protector-strong -fno-strict-aliasing -fcommon -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-implicit-function-declaration" LDFLAGS="-Wl,-z,relro,-z,now" ./configure --prefix=/opt/4x4evo --disable-openssl ACLOCAL=: AUTOCONF=: AUTOMAKE=: AUTOHEADER=:
 make
 make install DESTDIR=$PWD/../stage
 cd ..
@@ -96,9 +96,6 @@ sudo chmod -R g=rX,o= /opt/4x4evo/bin /opt/4x4evo/lib
 sudo systemctl start ircd 4x4evo-udp
 ```
 
-If ircd doesn't start after a major system upgrade, build it on that system: it needs the
-OpenSSL version it was built with. The download needs OpenSSL 3.
-
 ## Operator account
 
 Optional. Add this to `/opt/4x4evo/etc/ircd.conf` with a hash from `openssl passwd -6`,
@@ -117,6 +114,7 @@ operator {
 
 ## Good to know
 
+- No encryption: the game doesn't use it, so ircd is built without OpenSSL.
 - IPv4 only. The login code isn't safe with IPv6 addresses.
 - Don't link it to other IRC servers. That code has bugs that aren't fixed.
 - The game's login check is weak, so anyone can get in.
