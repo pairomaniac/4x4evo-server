@@ -1,6 +1,7 @@
 # 4x4 Evo server
 
-Host your own 4x4 Evolution lobby on Linux. It is two programs:
+Everything you need to host a Dreamcast *4x4 Evolution* server on Linux. There are two
+programs:
 
 - `ircd/`: the lobby and chat, TCP 6667. ircd-hybrid 8.2.7 modified for the game.
 - `udp-server/`: UDP 1234. Tells the game its own address and the number of players.
@@ -124,6 +125,15 @@ operator {
 - One player has tested the lobby with the Dreamcast game. The current `udp-server`, the
   player count going down when someone leaves, and installing on a new server haven't been
   tested with it.
+
+## Why this exists
+
+Hosting a Dreamcast 4x4 Evo server had pretty much become lost art. Most of the links are
+dead by now and I only had a part of the source code left, so it took some detective work
+to get this up and running.
+
+Now it's all in one place, with proper steps and some backported security fixes for ircd -
+generally just preserving the ability to host these servers.
 
 ## Credit
 
