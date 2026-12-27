@@ -574,8 +574,8 @@ register_local_user(struct Client *source_p)
 	//sendto_realops_flags(UMODE_ALL, L_ALL, SEND_NOTICE, "Connection count: %d", Count.total);
         fprintf(f, "%d", Count.local);
         fprintf(f, "\n");
+        fclose(f);
   }
- fclose(f);
 
   //End of user count file
   //sponji password section
