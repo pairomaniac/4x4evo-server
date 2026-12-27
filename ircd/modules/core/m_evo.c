@@ -192,7 +192,6 @@ static void m_rchg(struct Client *source_p,
 		
 	const char *fromNick = NULL;
 	const char *realName = NULL;
-	char hold[100];
 
 	if (source_p == NULL)
 		return;
@@ -227,21 +226,20 @@ static void m_rchg(struct Client *source_p,
 	strncpyzt(source_p->info, realName, sizeof(source_p->info));
 
         //sendto_realops_flags(UMODE_ALL, L_ALL, SEND_NOTICE, "%s", source_p->info);
-	strcpy(hold, source_p->info);
 	if (!HasOFlag(source_p, OPER_FLAG_OPME)) {
-                if (hold[0] == '^') {
+                if (source_p->info[0] == '^') {
                         sendto_realops_flags(UMODE_ALL, L_ALL,"%s (%s@%s) [%s] IP = %s Blank Name", 
                                 source_p->name, source_p->username, source_p->host, source_p->info, source_p->sockhost);
                         exit_client(source_p, "Restricted nickname");
                         return;
                 }
-                if (hold[0] == ' ') {
+                if (source_p->info[0] == ' ') {
                         sendto_realops_flags(UMODE_ALL, L_ALL,"%s (%s@%s) [%s] IP = %s Blank Name", 
                                 source_p->name, source_p->username, source_p->host, source_p->info, source_p->sockhost);
                         exit_client(source_p, "Restricted nickname");
                         return;
                 }
-                if (hold[0] == '�') {
+                if (source_p->info[0] == '�') {
                         sendto_realops_flags(UMODE_ALL, L_ALL,"%s (%s@%s) [%s] IP = %s Blank Name", 
                                 source_p->name, source_p->username, source_p->host, source_p->info, source_p->sockhost);
                         exit_client(source_p, "Restricted nickname");
