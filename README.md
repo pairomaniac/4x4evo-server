@@ -77,12 +77,20 @@ Two `active`, `m_evo.la` loaded, `Server Ready` and no `syntax error`.
 
 ## 5. Get on the server list
 
-The game downloads a text file with the servers to show. Ask whoever runs the list your
-players use to add yours:
+The game shows the servers in a text file that it downloads from
+`master.4x4evolution.com`. It is edited by hand, so ask to have this line added:
 
 ```
 irc:your.address.com: 6667 1234 "Your server name"
 ```
+
+There are two lists:
+
+- **Dreamcast Live** has the one DreamPi players see. The DreamPi's DNS server sends the
+  game there. Ask its owner, [pcwzrd13 on X](https://x.com/pcwzrd13).
+- **4x4evolution.net** has [its own](http://master.4x4evolution.net/4x4evo1-dc-english-backend.txt).
+  DreamPi players don't see it, but it can take over if the first one goes down: the DNS
+  server then has to send `master.4x4evolution.com` there.
 
 ## Update
 
