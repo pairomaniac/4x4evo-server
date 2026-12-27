@@ -1,0 +1,24 @@
+# Build output
+/stage/
+/udp-server/udp-server
+*.o
+*.lo
+*.la
+*.a
+*.so
+.deps/
+.libs/
+.dirstamp
+/ircd/**/Makefile
+/ircd/Makefile
+/ircd/config.log
+/ircd/config.status
+/ircd/config.h
+/ircd/libtool
+/ircd/stamp-h1
+/ircd/libltdl/config.h
+/ircd/libltdl/stamp-h1
+/ircd/src/ircd
+/ircd/tools/mkpasswd
+/ircd/tools/respond
+/ircd/libltdl/libltdlc.la
