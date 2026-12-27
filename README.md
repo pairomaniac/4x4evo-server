@@ -5,9 +5,19 @@ Host your own 4x4 Evolution lobby on Linux. It is two programs:
 - `ircd/`: the lobby and chat, TCP 6667. ircd-hybrid 8.2.7 modified for the game.
 - `udp-server/`: UDP 1234. Tells the game its own address and the number of players.
 
-Run the commands in this folder. Everything is installed in `/opt/4x4evo`.
+Everything is installed in `/opt/4x4evo`.
 
-## 1. Build
+## 1. Download or build
+
+**Download:** for 64-bit x86 with Debian 12 or 13, Ubuntu 22.04 or 24.04, or RHEL 9 or 10.
+
+```bash
+curl -LO https://github.com/pairomaniac/4x4evo-server/releases/download/v1.0/4x4evo-server-1.0-linux-x86_64.tar.gz
+tar xf 4x4evo-server-1.0-linux-x86_64.tar.gz
+cd 4x4evo-server-1.0
+```
+
+**Or build**, in a clone of this repository:
 
 ```bash
 sudo apt install build-essential libssl-dev               # Debian, Ubuntu
@@ -29,7 +39,7 @@ are already here.
 
 ## 2. Install
 
-Edit `ircd.conf` first: at least the server name and the admin.
+Run the commands in the same folder. Edit `ircd.conf` first: at least the server name and the admin.
 
 ```bash
 sudo useradd --system --no-create-home --shell /usr/sbin/nologin evo4x4
@@ -75,7 +85,7 @@ irc:your.address.com: 6667 1234 "Your server name"
 
 ## Update
 
-Build as above, then:
+Download or build as above, then:
 
 ```bash
 sudo systemctl stop ircd 4x4evo-udp
@@ -86,8 +96,8 @@ sudo chmod -R g=rX,o= /opt/4x4evo/bin /opt/4x4evo/lib
 sudo systemctl start ircd 4x4evo-udp
 ```
 
-If ircd doesn't start after a major system upgrade, build it again: it needs the OpenSSL
-version it was built with.
+If ircd doesn't start after a major system upgrade, build it on that system: it needs the
+OpenSSL version it was built with. The download needs OpenSSL 3.
 
 ## Operator account
 

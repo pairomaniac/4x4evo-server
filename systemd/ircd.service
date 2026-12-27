@@ -10,7 +10,7 @@ ExecStart=/opt/4x4evo/bin/ircd -foreground
 Restart=always
 RestartSec=10
 NoNewPrivileges=true
-# 2015 code with no upstream patches - contain what we can
+# Code from 2015 - contain what we can
 CapabilityBoundingSet=
 ProtectKernelTunables=true
 ProtectControlGroups=true
