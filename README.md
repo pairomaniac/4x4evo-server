@@ -77,20 +77,18 @@ Two `active`, `m_evo.la` loaded, `Server Ready` and no `syntax error`.
 
 ## 5. Get on the server list
 
-The game shows the servers in a text file that it downloads from
-`master.4x4evolution.com`. It is edited by hand, so ask to have this line added:
+Ask to have this line added to the lists:
 
 ```
 irc:your.address.com: 6667 1234 "Your server name"
 ```
 
-There are two lists:
+- **Dreamcast Live**, the one DreamPi players see: ask its owner,
+  [pcwzrd13 on X](https://x.com/pcwzrd13).
+- **4x4evolution.net**, which has
+  [its own](http://master.4x4evolution.net/4x4evo1-dc-english-backend.txt).
 
-- **Dreamcast Live** has the one DreamPi players see. The DreamPi's DNS server sends the
-  game there. Ask its owner, [pcwzrd13 on X](https://x.com/pcwzrd13).
-- **4x4evolution.net** has [its own](http://master.4x4evolution.net/4x4evo1-dc-english-backend.txt).
-  DreamPi players don't see it, but it can take over if the first one goes down: the DNS
-  server then has to send `master.4x4evolution.com` there.
+[How the server list works](#how-the-server-list-works) has the details.
 
 ## Update
 
@@ -120,6 +118,21 @@ operator {
 	flags = admin, kill, kline, unkline, rehash;
 };
 ```
+
+## How the server list works
+
+The "master server" is only a text file on a normal web server. The game downloads
+`4x4evo1-dc-english-backend.txt` from `master.4x4evolution.com` and shows the servers in it.
+
+- Servers don't register themselves. The file is edited by hand, and a server that is gone
+  stays there until someone removes it.
+- The player counts aren't in the file. They come from each server's `udp-server`.
+- The DNS server decides where `master.4x4evolution.com` leads. The DreamPi's sends it to
+  Dreamcast Live.
+
+If the list goes down, players can't find any servers. To bring it back, put a copy of the
+file in the root folder of any web server, and have the DNS server send
+`master.4x4evolution.com` there. The 4x4evolution.net list is already such a copy.
 
 ## Good to know
 
