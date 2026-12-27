@@ -443,7 +443,10 @@ proc_answer(struct reslist *request, HEADER *header, unsigned char *buf, unsigne
   for (; header->qdcount > 0; --header->qdcount)
   {
     if ((n = irc_dn_skipname(current, eob)) < 0)
-      break;
+      return 0;
+
+    if (eob - current < n + QFIXEDSZ)
+      return 0;
 
     current += (size_t)n + QFIXEDSZ;
   }
@@ -478,6 +481,9 @@ proc_answer(struct reslist *request, HEADER *header, unsigned char *buf, unsigne
     current += TTL_SIZE;
     rd_length = irc_ns_get16(current);
     current += RDLENGTH_SIZE;
+
+    if (rd_length > (size_t)(eob - current))
+      return 0;
 
     /*
      * Wait to set request->type until we verify this structure
